@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com https://dashscope.aliyuncs.com https://dashscope-intl.aliyuncs.com; img-src 'self' blob: data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>CalorieCapture · 饮食记录</title>
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><div class="shell">
+    <a class="brand" href="#today"><img src="icon.png" alt="">CalorieCapture</a>
+    <nav aria-label="主导航"></nav>
+    <button id="sync"></button>
+  </div></header>
+  <main>
+    <div id="notice" role="status" hidden></div>
+    <section id="today">
+      <div class="heading"><div><h1>今日概览</h1><div class="sub" id="date"></div></div>
+        <button class="primary" data-add><i data-icon="plus"></i>记录摄入</button>
+      </div>
+      <div id="summary" class="panels"></div>
+      <div class="panels">
+        <article><div class="line"><h2>今日记录 <span id="today-count"></span></h2><a href="#history">全部历史 <i data-icon="chevron-right"></i></a></div>
+          <div class="search"><i data-icon="search"></i><input id="quick" placeholder="搜索习惯或输入食物" aria-label="搜索食物习惯或输入食物"><button data-ai title="AI 识别"><i data-icon="sparkles"></i></button><button data-pick title="选择图片"><i data-icon="image-plus"></i></button></div>
+          <div id="matches"></div><div id="today-list"></div>
+        </article>
+        <article><div class="line"><h2>常用习惯</h2><button data-habits class="link">管理 <i data-icon="chevron-right"></i></button></div>
+          <div id="favorites"></div></article>
+      </div>
+    </section>
+    <section id="record" hidden>
+      <div class="heading"><h1>记录摄入</h1><button class="secondary" data-habits><i data-icon="heart"></i>保存的习惯</button></div>
+      <div class="panels">
+        <article><h2>手动记录</h2><form id="new"></form></article>
+        <article id="assistant"><h2><i data-icon="sparkles"></i> AI 识别</h2>
+          <textarea rows="4" placeholder="描述食物、粘贴营养信息或订单截图" aria-label="识别内容" id="prompt"></textarea>
+          <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+          <button class="drop" data-pick><i data-icon="image-plus"></i>选择食物图片或订单截图</button>
+          <div id="preview" hidden><img alt="待识别图片"><button title="移除图片" id="remove"><i data-icon="x"></i></button></div>
+          <p class="hint">点击识别会将本次内容发送至通义千问。请先遮挡订单上的个人信息。</p>
+          <button class="primary wide" id="analyze"><i data-icon="sparkles"></i>开始识别</button>
+          <div role="status" id="ai-status"></div><div id="results"></div>
+        </article>
+      </div>
+    </section>
+    <section id="stats" hidden>
+      <div class="heading"><h1>摄入统计</h1><select id="period" aria-label="统计周期"><option value="7">近 7 天</option><option value="30">近 30 天</option></select></div>
+      <div id="charts"></div>
+    </section>
+    <section id="history" hidden>
+      <div class="heading"><h1>历史记录</h1><button class="primary" data-add><i data-icon="plus"></i>记录摄入</button></div>
+      <article>
+        <div class="filters"><input type="search" id="query" placeholder="搜索食物或品牌" aria-label="搜索历史"><input type="date" id="filter-date" aria-label="筛选日期"><button class="secondary" id="reset">重置</button></div>
+        <div id="history-list"></div><button class="link wide" id="more">加载更多</button>
+      </article>
+    </section>
+    <section id="habits" hidden>
+      <div class="heading"><h1>保存的习惯</h1><button class="primary" id="add-habit"><i data-icon="plus"></i>新建习惯</button></div>
+      <article><input type="search" id="habit-query" placeholder="搜索习惯或品牌" aria-label="搜索习惯"><div id="habit-list"></div></article>
+    </section>
+    <section id="settings" hidden>
+      <div class="heading"><h1>设置</h1></div>
+      <div class="panels">
+        <article>
+          <h2><i data-icon="lock-keyhole"></i> GitHub 私有同步</h2>
+          <p class="hint">ZongyYang / CalorieCapture-data · 食物记录和习惯</p>
+          <div id="connection" role="status"></div>
+          <form id="connect-form" autocomplete="off">
+            <label>同步密钥<input type="password" name="key" autocomplete="off" placeholder="来自 iPhone 设置 → GitHub 数据同步" required></label>
+            <label>GitHub 访问令牌<input type="password" name="token" autocomplete="off" placeholder="仅授权数据仓库 Contents 读写"></label>
+            <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">创建细粒度访问令牌 <i data-icon="arrow-right"></i></a>
+            <label class="check"><input type="checkbox" name="remember">在这台电脑上保留加密离线副本</label>
+            <p class="hint">密钥与令牌仅用于本次会话。首次同步请先在手机上完成，离线解锁副本时可不填令牌。编辑和删除会同步到已连接的设备。</p>
+            <button class="primary wide" id="connect">连接并同步</button>
+          </form>
+          <div class="actions"><button class="secondary" id="disconnect">断开并锁定</button><button class="danger" id="forget">移除离线副本</button></div>
+        </article>
+        <div class="stack">
+          <article>
+            <h2><i data-icon="sparkles"></i> AI 设置</h2>
+            <form id="ai-form" autocomplete="off">
+              <label>通义千问服务区域<select name="region"><option value="cn">中国内地</option><option value="intl">国际</option></select></label>
+              <label>Qwen API Key<input type="password" name="api" autocomplete="off" placeholder="仅保留至关闭页面" required></label>
+              <div class="actions"><button class="primary">本次会话使用</button><button type="button" id="forget-ai">清除</button></div>
+              <span id="ai-note" role="status"></span>
+            </form>
+          </article>
+          <article><button data-habits class="line wide"><span><i data-icon="heart"></i> 保存的习惯</span><i data-icon="chevron-right"></i></button></article>
+        </div>
+      </div>
+    </section>
+  </main>
+  <dialog id="modal"><div class="line"><h2 id="title"></h2><button title="关闭" id="close"><i data-icon="x"></i></button></div>
+    <form id="edit"></form>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>

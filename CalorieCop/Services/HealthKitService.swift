@@ -145,6 +145,7 @@ final class HealthKitService: ObservableObject {
                     && !currentEntryIDs.contains(components[0])
             }
             let pendingEntries = entries.filter { entry in
+                guard entry.suppressHealthKitExport != true else { return false }
                 let entryID = entry.id.uuidString
                 let amount = kind.amount(for: entry)
                 let stateKey = "\(entryID)|\(kind.rawValue)"

@@ -10,7 +10,11 @@ extension Notification.Name {
 
 struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.modelContext) private var modelContext
     @Query private var foodEntries: [FoodEntry]
+    @Query private var foodPreferences: [FoodPreference]
+    @AppStorage("github.sync.auto") private var automaticGitHubSync = false
+    @AppStorage("github.sync.status") private var automaticGitHubStatus = ""
     @StateObject private var healthKitService = HealthKitService()
     @State private var selectedTab = 0
 
@@ -28,6 +32,17 @@ struct ContentView: View {
             }
             .sorted()
             .joined(separator: "|")
+    }
+
+    private var githubSyncIdentifier: String {
+        guard automaticGitHubSync, scenePhase == .active else { return "inactive" }
+        // Access both queries to invalidate the task on inserts, edits and deletes.
+        _ = foodEntries.count + foodPreferences.count
+        guard let snapshot = try? SyncModelAdapter.snapshot(context: modelContext, baseline: [:]) else { return "invalid" }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        guard let data = try? encoder.encode(snapshot) else { return "invalid" }
+        return String(decoding: data, as: UTF8.self)
     }
 
     var body: some View {
@@ -58,6 +73,19 @@ struct ContentView: View {
         }
         .task(id: nutritionSyncIdentifier) {
             await synchronizeHealthKitAndReloadWidgets()
+        }
+        .task(id: githubSyncIdentifier) {
+            guard automaticGitHubSync, scenePhase == .active, let credentials = GitHubSyncKeychain.read() else { return }
+            do {
+                try await Task.sleep(for: .seconds(5))
+                guard !Task.isCancelled, scenePhase == .active else { return }
+                let count = try await GitHubSyncCoordinator.synchronize(container: modelContext.container, token: credentials.token, key: credentials.key)
+                automaticGitHubStatus = "最近自动同步：\(Date().formatted()) · \(count) 条记录和习惯"
+            } catch is CancellationError {
+                return
+            } catch {
+                if !Task.isCancelled { automaticGitHubStatus = "自动同步未完成：\(error.localizedDescription)" }
+            }
         }
         .onChange(of: scenePhase) { _, newPhase in
             switch newPhase {

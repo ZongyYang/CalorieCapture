@@ -88,6 +88,11 @@ struct AppSettingsView: View {
 
                 Section("数据") {
                     NavigationLink {
+                        GitHubSyncSettingsView()
+                    } label: {
+                        Label("GitHub 数据同步", systemImage: "arrow.triangle.2.circlepath")
+                    }
+                    NavigationLink {
                         FoodPreferencesSettingsView()
                     } label: {
                         Label {

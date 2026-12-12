@@ -93,6 +93,9 @@ final class FoodEntry {
     var mealTypeRawValue: String?
     var energyUnitRawValue: String?
     var nutritionEstimatedByAI: Bool?
+    // A record imported from another device should not create a duplicate
+    // HealthKit sample on this device. Older records default to nil/false.
+    var suppressHealthKitExport: Bool?
 
     var category: FoodEntryCategory {
         get {
